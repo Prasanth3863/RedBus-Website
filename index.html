@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedBus - Bus Ticket Booking</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">redBus</div>
+        <nav>
+            <a href="#">Home</a>
+            <a href="#search">Bus Tickets</a>
+            <a href="#about">About</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Book Your Bus Tickets</h1>
+        <p>Travel anywhere, anytime with easy bus booking.</p>
+
+        <div class="search-box" id="search">
+            <input type="text" id="from" placeholder="From">
+            <input type="text" id="to" placeholder="To">
+            <input type="date" id="journeyDate">
+            <button onclick="searchBuses()">Search Buses</button>
+        </div>
+    </section>
+
+    <main>
+        <h2>Available Buses</h2>
+        <div id="busResults" class="bus-results">
+            <p>Enter your journey details and click Search Buses.</p>
+        </div>
+    </main>
+
+    <section id="about" class="about">
+        <h2>About Us</h2>
+        <p>Book your bus tickets easily with our online bus booking demo.</p>
+    </section>
+
+    <footer>
+        <p>© 2026 RedBus Ticket Booking Demo</p>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
