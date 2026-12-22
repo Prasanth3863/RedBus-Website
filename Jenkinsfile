@@ -2,56 +2,64 @@
 pipeline {
     agent any
 
-    environment {
-        IMAGE_NAME = 'redbus-app'
-        CONTAINER_NAME = 'redbus-container'
-        HOST_PORT = '80'
-        CONTAINER_PORT = '80'
-    }
-
     stages {
 
         stage('Checkout') {
             steps {
-                echo 'Downloading source code from GitHub'
-
-                checkout scm
+                git branch: 'main',
+                url: 'https://github.com/Prasanth3863/RedBus-Website.git'
             }
         }
 
+stage('Environment') {
+    steps {
+        sh '''
+        echo "===== ENVIRONMENT CHECK ====="
+
+        echo "Checking Docker Version:"
+        docker --version
+
+        echo "Checking Docker Service:"
+        docker info
+
+        echo "Checking Host Port 8081:"
+
+        if ss -ltn | grep -q ':8081 '; then
+            echo "Port 8081 is already in use"
+        else
+            echo "Port 8081 is available"
+        fi
+
+        echo "Environment Check Completed"
+        '''
+    }
+}
+
         stage('Build Docker Image') {
             steps {
-                echo 'Building RedBus Docker image'
-
-                sh '''
-                    docker build -t ${IMAGE_NAME}:latest .
-                '''
+                sh 'docker build -t redbus-image .'
             }
         }
 
         stage('Deploy Container') {
             steps {
-                echo 'Deploying RedBus application'
-
                 sh '''
-                    docker rm -f ${CONTAINER_NAME} || true
+                docker stop redbus-container || true
+                docker rm redbus-container || true
 
-                    docker run -d \
-                    --name ${CONTAINER_NAME} \
-                    --restart unless-stopped \
-                    -p ${HOST_PORT}:${CONTAINER_PORT} \
-                    ${IMAGE_NAME}:latest
+                docker run -d \
+                --name redbus-container \
+                -p 8081:80 \
+                redbus-image
                 '''
             }
         }
 
         stage('Verify Website') {
             steps {
-                echo 'Checking website availability'
-
                 sh '''
-                    sleep 5
-                    curl --fail http://localhost:${HOST_PORT}
+                sleep 5
+                curl -f http://localhost:8081
                 '''
             }
         }
@@ -59,11 +67,11 @@ pipeline {
 
     post {
         success {
-            echo 'RedBus application deployed successfully!'
+            echo 'RedBus Website Deployed Successfully!'
         }
 
         failure {
-            echo 'RedBus deployment failed. Check Jenkins console output.'
+            echo 'Pipeline Failed!'
         }
     }
 }
